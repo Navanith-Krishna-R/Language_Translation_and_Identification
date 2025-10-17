@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Language Detection & Translation</title>
+    <style>
+        body { font-family: Arial; margin: 50px; background: #f5f5f5; }
+        h1 { color: #333; }
+        textarea, select, button {
+            padding: 10px; width: 100%; margin-top: 10px;
+            border: 1px solid #ccc; border-radius: 5px;
+        }
+        button { background-color: #007BFF; color: white; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .result { margin-top: 20px; background: white; padding: 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🌍 Language Detection & Translation</h1>
+    <form id="langForm">
+        <textarea id="user_text" rows="4" placeholder="Type text here..."></textarea>
+        <button type="button" onclick="detectLanguage()">Detect Language</button>
+        <div id="detected"></div>
+        <select id="target_language">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="de">German</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="kn">Kannada</option>
+        </select>
+        <button type="button" onclick="translateText()">Translate</button>
+    </form>
+
+    <div class="result">
+        <p><strong>Translated Text:</strong></p>
+        <p id="translated_output"></p>
+    </div>
+
+    <script>
+        let detectedCode = '';
+
+        function detectLanguage() {
+            const userText = document.getElementById('user_text').value;
+            fetch('/detect', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'user_text=' + encodeURIComponent(userText)
+            })
+            .then(response => response.json())
+            .then(data => {
+                detectedCode = data.language_code;
+                document.getElementById('detected').innerHTML =
+                    `<p>Detected Language: <b>${data.detected_language}</b> (${data.language_code})</p>`;
+            });
+        }
+
+        function translateText() {
+            const userText = document.getElementById('user_text').value;
+            const targetLang = document.getElementById('target_language').value;
+            fetch('/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `user_text=${encodeURIComponent(userText)}&detected_language=${detectedCode}&target_language=${targetLang}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('translated_output').innerText = data.translated_text;
+            });
+        }
+    </script>
+</body>
+</html>
